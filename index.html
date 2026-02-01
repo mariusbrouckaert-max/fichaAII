@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Réviseur IA — Fiches • Cartes mentales • Flashcards</title>
+
+  <!-- Polices -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0b1022;
+      --glass: rgba(255,255,255,.06);
+      --glass2: rgba(255,255,255,.09);
+      --line: rgba(255,255,255,.10);
+      --text:#EAF0FF;
+      --muted:#A9B6E6;
+      --accent:#7C5CFF;
+      --accent2:#3AF2C7;
+      --accent3:#FF4D7D;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 22px;
+      --radius2: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 14% 10%, rgba(124,92,255,.35), transparent 55%),
+        radial-gradient(1000px 700px at 85% 20%, rgba(58,242,199,.22), transparent 60%),
+        radial-gradient(900px 600px at 55% 90%, rgba(255,77,125,.18), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow:hidden;
+    }
+
+    /* petit bruit */
+    .noise{
+      pointer-events:none;
+      position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+      mix-blend-mode:overlay;
+      opacity:.35;
+    }
+
+    header{
+      padding:18px 18px 10px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; flex-wrap:wrap;
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:44px; height:44px;
+      border-radius:16px;
+      background: linear-gradient(135deg, rgba(124,92,255,1), rgba(58,242,199,.9));
+      box-shadow: 0 12px 30px rgba(124,92,255,.22), 0 12px 30px rgba(58,242,199,.16);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo::after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 55%);
+      transform: rotate(22deg);
+    }
+    .title h1{margin:0; font-size:16px; letter-spacing:.2px}
+    .title .sub{margin-top:2px; font-size:12px; color:var(--muted)}
+    .pill{
+      display:flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      background: var(--glass);
+      border:1px solid var(--line);
+      border-radius:999px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background: radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,.1));
+      box-shadow: 0 0 0 6px rgba(124,92,255,.12);
+    }
+
+    main{
+      height: calc(100vh - 78px);
+      padding: 0 18px 18px;
+      display:grid;
+      grid-template-columns: 380px 1fr;
+      gap:14px;
+      min-height:0;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      position:relative;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(600px 180px at 30% 0%, rgba(124,92,255,.16), transparent 60%),
+                  radial-gradient(600px 200px at 70% 0%, rgba(58,242,199,.12), transparent 65%);
+      pointer-events:none;
+    }
+    .head{
+      padding:14px 14px 12px;
+      border-bottom:1px solid rgba(255,255,255,.09);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      position:relative;
+    }
+    .head h2{
+      margin:0;
+      font-size:13px;
+      letter-spacing:.2px;
+      color:rgba(234,240,255,.92);
+    }
+    .body{
+      padding:14px;
+      overflow:auto;
+      min-height:0;
+      position:relative;
+    }
+
+    /* boutons */
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    button{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:12px;
+      letter-spacing:.2px;
+      transition: transform .14s ease, background .14s ease, border-color .14s ease;
+    }
+    button:hover{transform: translateY(-1px); background: rgba(255,255,255,.085); border-color: rgba(255,255,255,.22)}
+    button:active{transform: translateY(0px)}
+    .primary{
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(124,92,255,.55));
+      border-color: rgba(124,92,255,.75);
+      box-shadow: 0 12px 28px rgba(124,92,255,.18);
+    }
+    .ok{
+      background: linear-gradient(135deg, rgba(58,242,199,.95), rgba(58,242,199,.45));
+      border-color: rgba(58,242,199,.70);
+      box-shadow: 0 12px 28px rgba(58,242,199,.14);
+    }
+    .danger{
+      background: rgba(255,77,125,.12);
+      border-color: rgba(255,77,125,.30);
+      color:#ffd6e2;
+    }
+    .ghost{
+      background: transparent;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    /* inputs */
+    input, textarea, select{
+      width:100%;
+      background: rgba(10,14,28,.65);
+      border:1px solid rgba(255,255,255,.12);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      outline:none;
+      font: inherit;
+    }
+    textarea{min-height:120px; resize:vertical}
+    label{display:block; font-size:12px; color:var(--muted); margin:10px 0 6px}
+    .hint{font-size:12px; color:var(--muted); line-height:1.35}
+
+    /* onglets */
+    .tabs{display:flex; gap:8px; flex-wrap:wrap}
+    .tab{
+      padding:9px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: rgba(234,240,255,.9);
+      cursor:pointer;
+      font-weight:800;
+      font-size:12px;
+    }
+    .tab.active{
+      background: linear-gradient(135deg, rgba(124,92,255,.28), rgba(58,242,199,.16));
+      border-color: rgba(124,92,255,.35);
+      box-shadow: 0 12px 30px rgba(124,92,255,.10);
+    }
+
+    /* zone visuelle */
+    .workspace{
+      display:grid;
+      grid-template-rows: auto 1fr;
+      min-height:0;
+    }
+    .workspace .toolbar{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:14px;
+      border-bottom:1px solid rgba(255,255,255,.09);
+      flex-wrap:wrap;
+      position:relative;
+    }
+    .toolbar .left{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .toolbar .right{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+    .canvasWrap{
+      position:relative;
+      min-height:0;
+      overflow:hidden;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+    canvas{
+      width:100%;
+      height:100%;
+      display:block;
+      background:
+        radial-gradient(700px 400px at 20% 20%, rgba(124,92,255,.10), transparent 60%),
+        radial-gradient(700px 400px at 80% 30%, rgba(58,242,199,.08), transparent 60%),
+        rgba(6,10,20,.35);
+    }
+
+    /* liste flashcards */
+    .list{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .item{
+      padding:12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+    }
+    .item .top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .item b{font-size:12px}
+    .item p{margin:6px 0 0; color:rgba(234,240,255,.85); font-size:12px; line-height:1.4}
+    .miniBtn{padding:8px 10px; border-radius:12px; font-weight:800; font-size:12px}
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color:rgba(234,240,255,.88);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    /* modal */
+    .modalBack{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center; justify-content:center;
+      padding:18px;
+      z-index:50;
+    }
+    .modal{
+      width:min(780px, 100%);
+      background: rgba(14,18,34,.86);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow:hidden;
+    }
+    .modal .mhead{
+      padding:14px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .modal .mhead h3{margin:0; font-size:13px}
+    .modal .mbody{padding:14px}
+
+    /* responsive */
+    @media (max-width: 980px){
+      body{overflow:auto}
+      main{grid-template-columns: 1fr; height:auto}
+      .canvasWrap{height: 520px}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="noise"></div>
+
+  <header>
+    <div class="brand">
+      <div class="logo"></div>
+      <div class="title">
+        <h1>Réviseur IA</h1>
+        <div class="sub">Photo de cours → fiche + carte mentale + flashcards</div>
+      </div>
+    </div>
+
+    <div class="pill">
+      <div class="dot"></div>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <div style="font-weight:800;font-size:12px">Sauvegarde auto</div>
+        <div class="sub" id="saveState">Prêt</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Colonne gauche -->
+    <section class="card">
+      <div class="head">
+        <h2>Contrôle</h2>
+        <span class="badge" id="modeBadge">Mode : IA (optionnel)</span>
+      </div>
+
+      <div class="body">
+        <div class="tabs" id="tabs">
+          <div class="tab active" data-tab="ai">IA (photo)</div>
+          <div class="tab" data-tab="notes">Notes</div>
+          <div class="tab" data-tab="cards">Flashcards</div>
+          <div class="tab" data-tab="export">Export</div>
+        </div>
+
+        <!-- IA -->
+        <div class="tabPanel" id="panel-ai">
+          <label>1) Mets une photo de ton cours</label>
+          <input type="file" id="imgInput" accept="image/*" />
+
+          <div style="display:grid;grid-template-columns:1fr 1fr; gap:10px; margin-top:10px">
+            <button class="primary" id="btnOCR">Lire le texte (OCR)</button>
+            <button class="ok" id="btnGenerate">Générer avec IA</button>
+          </div>
+
+          <div style="margin-top:10px" class="hint">
+            - <b>Lire le texte (OCR)</b> fonctionne direct dans le navigateur.<br>
+            - <b>Générer avec IA</b> a besoin d’une clé API (elle reste sur ton appareil).
+          </div>
+
+          <label style="margin-top:14px">Clé API (optionnel) — stockée en local</label>
+          <input type="password" id="apiKey" placeholder="Colle ta clé ici (optionnel)" />
+
+          <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap">
+            <button class="ghost" id="btnSaveKey">Enregistrer la clé</button>
+            <button class="danger" id="btnClearKey">Supprimer la clé</button>
+          </div>
+
+          <label style="margin-top:14px">Texte détecté (tu peux corriger)</label>
+          <textarea id="sourceText" placeholder="Après OCR, le texte apparaîtra ici..."></textarea>
+
+          <label>Style de fiche</label>
+          <select id="styleSelect">
+            <option value="college">Collège / facile</option>
+            <option value="normal" selected>Normal / complet</option>
+            <option value="ultra">Ultra synthèse</option>
+          </select>
+
+          <div style="margin-top:12px" class="hint">
+            Astuce : si la photo est floue, prends-la bien à plat, bonne lumière, et cadre juste le texte.
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="tabPanel" id="panel-notes" style="display:none">
+          <label>Titre</label>
+          <input id="noteTitle" placeholder="Ex: Chapitre 3 - La photosynthèse" />
+          <label>Notes</label>
+          <textarea id="noteBody" placeholder="Écris ton cours ici..."></textarea>
+          <div class="row" style="margin-top:10px">
+            <button class="primary" id="saveNote">Sauver</button>
+            <button class="danger" id="clearNote">Effacer</button>
+          </div>
+        </div>
+
+        <!-- Flashcards -->
+        <div class="tabPanel" id="panel-cards" style="display:none">
+          <label>Question</label>
+          <input id="q" placeholder="Ex: C’est quoi la photosynthèse ?" />
+          <label>Réponse</label>
+          <textarea id="a" placeholder="Ex: Transformation de la lumière en énergie chimique..." style="min-height:90px"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button class="ok" id="addCard">Ajouter</button>
+            <button class="primary" id="study">Réviser (aléatoire)</button>
+          </div>
+          <div style="margin-top:12px">
+            <div class="hint" style="margin-bottom:8px">Tes flashcards :</div>
+            <div class="list" id="cardList"></div>
+          </div>
+        </div>
+
+        <!-- Export -->
+        <div class="tabPanel" id="panel-export" style="display:none">
+          <div class="hint">
+            Tu peux exporter tout ton travail en fichier et le remettre plus tard.
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="primary" id="btnExport">Exporter (.json)</button>
+            <button class="ghost" id="btnImport">Importer</button>
+            <input type="file" id="importFile" accept="application/json" style="display:none"/>
+          </div>
+
+          <div style="margin-top:12px">
+            <button class="danger" id="btnResetAll">Tout réinitialiser</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Colonne droite -->
+    <section class="card workspace">
+      <div class="toolbar">
+        <div class="left">
+          <span class="badge">Carte mentale</span>
+          <button class="ghost miniBtn" id="btnAddNode">+ Nœud</button>
+          <button class="ghost miniBtn" id="btnLink">Lier</button>
+          <button class="ghost miniBtn" id="btnAutoLayout">Auto</button>
+          <button class="danger miniBtn" id="btnClearMap">Vider</button>
+        </div>
+        <div class="right">
+          <span class="badge">Fiche</span>
+          <button class="primary miniBtn" id="btnCopySheet">Copier</button>
+          <button class="ghost miniBtn" id="btnDownloadSheet">Télécharger (.txt)</button>
+        </div>
+      </div>
+
+      <div class="canvasWrap">
+        <canvas id="map"></canvas>
+      </div>
+
+      <div class="body" style="border-top:1px solid rgba(255,255,255,.09)">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap">
+          <h2 style="margin:0;font-size:13px">Fiche de révision</h2>
+          <span class="hint" id="genInfo">Génère depuis une photo (onglet IA) ou écris en manuel.</span>
+        </div>
+        <textarea id="sheet" placeholder="Ta fiche apparaîtra ici..." style="margin-top:10px; min-height:220px"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal révision -->
+  <div class="modalBack" id="modalBack">
+    <div class="modal">
+      <div class="mhead">
+        <h3>Mode révision</h3>
+        <button class="danger" id="closeModal">Fermer</button>
+      </div>
+      <div class="mbody">
+        <div class="item">
+          <div class="top">
+            <b id="mQ">Question</b>
+            <button class="ghost miniBtn" id="toggleAnswer">Voir la réponse</button>
+          </div>
+          <p id="mA" style="display:none"></p>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="ok" id="nextCard">Suivante</button>
+          <button class="ghost" id="shuffle">Mélanger</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OCR : Tesseract.js (lit le texte sur l'image) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <script>
+    /***************
+     * Stockage
+     ***************/
+    const LS_KEY = "reviseurIA_v1";
+    const LS_KEY_API = "reviseurIA_apiKey";
+    const state = load() || {
+      notes: { title:"", body:"" },
+      cards: [],
+      map: { nodes: [], links: [] },
+      sheet: "",
+    };
+
+    function save(msg="Sauvegardé"){
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+      const el = document.getElementById("saveState");
+      el.textContent = msg;
+      setTimeout(()=> el.textContent="À jour", 700);
+    }
+    function load(){
+      try{ return JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){ return null; }
+    }
+
+    /***************
+     * UI Tabs
+     ***************/
+    const tabs = document.getElementById("tabs");
+    const panels = {
+      ai: document.getElementById("panel-ai"),
+      notes: document.getElementById("panel-notes"),
+      cards: document.getElementById("panel-cards"),
+      export: document.getElementById("panel-export")
+    };
+    tabs.addEventListener("click", (e)=>{
+      const t = e.target.closest(".tab");
+      if(!t) return;
+      [...tabs.querySelectorAll(".tab")].forEach(x=>x.classList.remove("active"));
+      t.classList.add("active");
+      Object.values(panels).forEach(p=>p.style.display="none");
+      panels[t.dataset.tab].style.display="block";
+    });
+
+    /***************
+     * Notes
+     ***************/
+    const noteTitle = document.getElementById("noteTitle");
+    const noteBody  = document.getElementById("noteBody");
+    noteTitle.value = state.notes.title;
+    noteBody.value  = state.notes.body;
+
+    document.getElementById("saveNote").onclick = () => {
+      state.notes.title = noteTitle.value.trim();
+      state.notes.body  = noteBody.value;
+      save("Notes sauvées");
+    };
+    document.getElementById("clearNote").onclick = () => {
+      noteTitle.value=""; noteBody.value="";
+      state.notes = {title:"", body:""};
+      save("Notes effacées");
+    };
+
+    /***************
+     * Flashcards
+     ***************/
+    const q = document.getElementById("q");
+    const a = document.getElementById("a");
+    const cardList = document.getElementById("cardList");
+
+    function renderCards(){
+      cardList.innerHTML = "";
+      if(state.cards.length === 0){
+        const div = document.createElement("div");
+        div.className="hint";
+        div.textContent="Aucune flashcard pour l’instant.";
+        cardList.appendChild(div);
+        return;
+      }
+      state.cards.forEach((c, idx)=>{
+        const it = document.createElement("div");
+        it.className="item";
+        it.innerHTML = `
+          <div class="top">
+            <b>${escapeHtml(c.q)}</b>
+            <button class="danger miniBtn" data-del="${idx}">Suppr.</button>
+          </div>
+          <p>${escapeHtml(c.a)}</p>
+        `;
+        cardList.appendChild(it);
+      });
+    }
+    renderCards();
+
+    document.getElementById("addCard").onclick = () => {
+      const qq = q.value.trim();
+      const aa = a.value.trim();
+      if(!qq || !aa){ alert("Ajoute une question + une réponse."); return; }
+      state.cards.unshift({q:qq, a:aa});
+      q.value=""; a.value="";
+      renderCards();
+      save("Flashcard ajoutée");
+    };
+
+    cardList.addEventListener("click",(e)=>{
+      const b = e.target.closest("button[data-del]");
+      if(!b) return;
+      const idx = Number(b.dataset.del);
+      state.cards.splice(idx,1);
+      renderCards();
+      save("Flashcard supprimée");
+    });
+
+    /***************
+     * Modal révision
+     ***************/
+    const modalBack = document.getElementById("modalBack");
+    const mQ = document.getElementById("mQ");
+    const mA = document.getElementById("mA");
+    let studyOrder = [];
+    let studyIdx = 0;
+
+    function openStudy(){
+      if(state.cards.length === 0){ alert("Ajoute au moins 1 flashcard."); return; }
+      studyOrder = [...state.cards.keys()];
+      shuffleArray(studyOrder);
+      studyIdx = 0;
+      showCard();
+      modalBack.style.display="flex";
+    }
+    function showCard(){
+      const c = state.cards[studyOrder[studyIdx]];
+      mQ.textContent = c.q;
+      mA.textContent = c.a;
+      mA.style.display = "none";
+      document.getElementById("toggleAnswer").textContent = "Voir la réponse";
+    }
+    document.getElementById("study").onclick = openStudy;
+    document.getElementById("closeModal").onclick = ()=> modalBack.style.display="none";
+    document.getElementById("toggleAnswer").onclick = ()=>{
+      const visible = mA.style.display !== "none";
+      mA.style.display = visible ? "none" : "block";
+      document.getElementById("toggleAnswer").textContent = visible ? "Voir la réponse" : "Cacher la réponse";
+    };
+    document.getElementById("nextCard").onclick = ()=>{
+      studyIdx = (studyIdx + 1) % studyOrder.length;
+      showCard();
+    };
+    document.getElementById("shuffle").onclick = ()=>{
+      shuffleArray(studyOrder);
+      studyIdx=0;
+      showCard();
+    };
+
+    /***************
+     * Fiche
+     ***************/
+    const sheet = document.getElementById("sheet");
+    sheet.value = state.sheet || "";
+    sheet.addEventListener("input", ()=> { state.sheet = sheet.value; save("Fiche modifiée"); });
+
+    document.getElementById("btnCopySheet").onclick = async ()=>{
+      await navigator.clipboard.writeText(sheet.value || "");
+      alert("Fiche copiée !");
+    };
+    document.getElementById("btnDownloadSheet").onclick = ()=>{
+      downloadText("fiche_revision.txt", sheet.value || "");
+    };
+
+    /***************
+     * Export / Import
+     ***************/
+    document.getElementById("btnExport").onclick = ()=>{
+      const data = JSON.stringify(state, null, 2);
+      downloadText("reviseur_export.json", data);
+    };
+    document.getElementById("btnImport").onclick = ()=> document.getElementById("importFile").click();
+    document.getElementById("importFile").addEventListener("change", async (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      const txt = await file.text();
+      try{
+        const obj = JSON.parse(txt);
+        if(!obj || typeof obj !== "object") throw new Error("bad");
+        Object.assign(state, obj);
+        // refresh UI
+        noteTitle.value = state.notes?.title || "";
+        noteBody.value  = state.notes?.body || "";
+        sheet.value = state.sheet || "";
+        renderCards();
+        mapData = state.map || {nodes:[],links:[]};
+        draw();
+        save("Import OK");
+        alert("Import réussi !");
+      }catch(err){
+        alert("Fichier invalide.");
+      }finally{
+        e.target.value="";
+      }
+    });
+
+    document.getElementById("btnResetAll").onclick = ()=>{
+      if(!confirm("Tout supprimer ?")) return;
+      state.notes = {title:"", body:""};
+      state.cards = [];
+      state.map = {nodes:[],links:[]};
+      state.sheet = "";
+      noteTitle.value=""; noteBody.value="";
+      sheet.value="";
+      renderCards();
+      mapData = state.map;
+      draw();
+      save("Réinitialisé");
+    };
+
+    /***************
+     * API Key local
+     ***************/
+    const apiKeyInput = document.getElementById("apiKey");
+    apiKeyInput.value = localStorage.getItem(LS_KEY_API) || "";
+    document.getElementById("btnSaveKey").onclick = ()=>{
+      localStorage.setItem(LS_KEY_API, apiKeyInput.value.trim());
+      alert("Clé enregistrée en local.");
+    };
+    document.getElementById("btnClearKey").onclick = ()=>{
+      localStorage.removeItem(LS_KEY_API);
+      apiKeyInput.value="";
+      alert("Clé supprimée.");
+    };
+
+    /***************
+     * OCR (photo -> texte)
+     ***************/
+    const imgInput = document.getElementById("imgInput");
+    const sourceText = document.getElementById("sourceText");
+    let lastImageFile = null;
+
+    imgInput.addEventListener("change", (e)=>{
+      lastImageFile = e.target.files?.[0] || null;
+    });
+
+    document.getElementById("btnOCR").onclick = async ()=>{
+      if(!lastImageFile){ alert("Choisis une image d’abord."); return; }
+      sourceText.value = "OCR en cours... (ça peut prendre un peu selon ton PC/téléphone)";
+      try{
+        const { data } = await Tesseract.recognize(lastImageFile, "fra", {
+          logger: m => {
+            // On pourrait afficher un % ici si tu veux
+          }
+        });
+        sourceText.value = (data.text || "").trim();
+        alert("Texte détecté ! Tu peux corriger si besoin.");
+      }catch(err){
+        sourceText.value = "";
+        alert("OCR échoué. Essaie une photo plus nette/lumineuse.");
+      }
+    };
+
+    /***************
+     * IA (texte -> fiche + mindmap + flashcards)
+     * Nécessite une clé API.
+     ***************/
+    const styleSelect = document.getElementById("styleSelect");
+    document.getElementById("btnGenerate").onclick = async ()=>{
+      const text = sourceText.value.trim();
+      if(!text){ alert("Il faut du texte (fais OCR ou colle ton cours)."); return; }
+
+      const key = (apiKeyInput.value.trim() || localStorage.getItem(LS_KEY_API) || "").trim();
+      if(!key){
+        alert("Pour la génération IA, il faut une clé API. Sinon tu peux utiliser le site en manuel.");
+        return;
+      }
+
+      const style = styleSelect.value;
+
+      // Prompt: demander JSON propre
+      const prompt = `
+Tu es un assistant scolaire. À partir du cours ci-dessous, génère un JSON STRICT.
+N'invente pas si le cours ne le dit pas. Sois clair, niveau collège.
+
+STYLE=${style}
+
+Format JSON exact attendu :
+{
+  "sheet": "fiche de révision structurée (titres + puces, 250-500 mots selon style)",
+  "mindmap": {
+    "nodes": [{"id":"n1","text":"..."}],
+    "links": [{"from":"n1","to":"n2"}]
+  },
+  "flashcards": [{"q":"...","a":"..."}]
+}
+
+Cours :
+"""${text}"""
+      `.trim();
+
+      setGenInfo("Génération IA en cours...");
+
+      try{
+        const json = await callOpenAIJSON(key, prompt);
+
+        // fiche
+        if(json.sheet) {
+          sheet.value = json.sheet;
+          state.sheet = json.sheet;
+        }
+
+        // mindmap
+        if(json.mindmap?.nodes?.length){
+          mapData.nodes = json.mindmap.nodes.map((n,i)=>({
+            id: n.id || ("n"+(i+1)),
+            text: n.text || "Nœud",
+            x: 200 + i*40,
+            y: 160 + i*28
+          }));
+          mapData.links = (json.mindmap.links || []).filter(l=>l.from && l.to);
+          state.map = mapData;
+          autoLayout();
+          draw();
+        }
+
+        // flashcards
+        if(Array.isArray(json.flashcards) && json.flashcards.length){
+          // on ajoute en haut
+          const cleaned = json.flashcards
+            .filter(c=>c?.q && c?.a)
+            .map(c=>({q:String(c.q).trim(), a:String(c.a).trim()}));
+          state.cards = [...cleaned, ...state.cards];
+          renderCards();
+        }
+
+        save("IA: contenu généré");
+        setGenInfo("Généré ✅ (fiche + carte mentale + flashcards)");
+        alert("Terminé ! Regarde la fiche, la carte mentale et les flashcards.");
+      }catch(err){
+        console.error(err);
+        setGenInfo("Erreur IA");
+        alert("Erreur IA. Vérifie la clé API et réessaie.");
+      }
+    };
+
+    async function callOpenAIJSON(apiKey, prompt){
+      // Appel direct depuis le navigateur (clé chez toi).
+      // Note : si un jour tu héberges publiquement, évite d’exposer une clé dans le code.
+      const res = await fetch("https://api.openai.com/v1/chat/completions",{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer " + apiKey
+        },
+        body: JSON.stringify({
+          model: "gpt-4.1-mini",
+          temperature: 0.3,
+          response_format: { type: "json_object" },
+          messages: [
+            { role:"system", content:"Tu produis uniquement du JSON valide. Aucun texte hors JSON." },
+            { role:"user", content: prompt }
+          ]
+        })
+      });
+      if(!res.ok){
+        const t = await res.text().catch(()=> "");
+        throw new Error("HTTP "+res.status+" "+t);
+      }
+      const data = await res.json();
+      const content = data.choices?.[0]?.message?.content || "{}";
+      return JSON.parse(content);
+    }
+
+    function setGenInfo(s){ document.getElementById("genInfo").textContent = s; }
+
+    /***************
+     * Carte mentale (canvas)
+     ***************/
+    const canvas = document.getElementById("map");
+    const ctx = canvas.getContext("2d");
+    let DPR = Math.max(1, window.devicePixelRatio || 1);
+
+    let mapData = state.map || { nodes:[], links:[] };
+    state.map = mapData;
+
+    function resize(){
+      const r = canvas.getBoundingClientRect();
+      canvas.width = Math.floor(r.width * DPR);
+      canvas.height = Math.floor(r.height * DPR);
+      draw();
+    }
+    window.addEventListener("resize", ()=>{ DPR = Math.max(1, window.devicePixelRatio || 1); resize(); });
+    setTimeout(resize, 50);
+
+    function nodeAt(x,y){
+      for(let i=mapData.nodes.length-1;i>=0;i--){
+        const n = mapData.nodes[i];
+        const dx = x - n.x, dy = y - n.y;
+        if(Math.sqrt(dx*dx+dy*dy) < 44) return n;
+      }
+      return null;
+    }
+
+    function draw(){
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0,0,w,h);
+
+      // fond de points
+      ctx.globalAlpha = 0.25;
+      for(let yy=0; yy<h; yy+=40){
+        for(let xx=0; xx<w; xx+=40){
+          ctx.fillStyle = "rgba(255,255,255,.10)";
+          ctx.beginPath();
+          ctx.arc(xx+10, yy+10, 1.1*DPR, 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // liens
+      ctx.lineWidth = 2*DPR;
+      mapData.links.forEach(l=>{
+        const a = mapData.nodes.find(n=>n.id===l.from);
+        const b = mapData.nodes.find(n=>n.id===l.to);
+        if(!a||!b) return;
+        const grad = ctx.createLinearGradient(a.x*DPR,a.y*DPR,b.x*DPR,b.y*DPR);
+        grad.addColorStop(0, "rgba(124,92,255,.65)");
+        grad.addColorStop(1, "rgba(58,242,199,.55)");
+        ctx.strokeStyle = grad;
+
+        ctx.beginPath();
+        ctx.moveTo(a.x*DPR,a.y*DPR);
+        ctx.lineTo(b.x*DPR,b.y*DPR);
+        ctx.stroke();
+      });
+
+      // nœuds
+      mapData.nodes.forEach((n,i)=>{
+        const x = n.x*DPR, y=n.y*DPR;
+        // glow
+        ctx.shadowColor = "rgba(124,92,255,.35)";
+        ctx.shadowBlur = 18*DPR;
+
+        // bulle
+        const grad = ctx.createLinearGradient(x-50*DPR,y-50*DPR,x+60*DPR,y+60*DPR);
+        grad.addColorStop(0, "rgba(124,92,255,.55)");
+        grad.addColorStop(1, "rgba(58,242,199,.25)");
+        ctx.fillStyle = "rgba(255,255,255,.06)";
+        roundCircle(x,y, 44*DPR);
+        ctx.fill();
+
+        // bord
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255,255,255,.18)";
+        ctx.lineWidth = 1.5*DPR;
+        roundCircle(x,y, 44*DPR);
+        ctx.stroke();
+
+        // petit accent
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.2*DPR;
+        roundCircle(x,y, 44*DPR);
+        ctx.stroke();
+
+        // texte
+        ctx.fillStyle = "rgba(234,240,255,.92)";
+        ctx.font = `${12*DPR}px "Plus Jakarta Sans"`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        wrapText(n.text, x, y, 78*DPR, 14*DPR);
+      });
+    }
+
+    function roundCircle(x,y,r){
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+    }
+    function wrapText(text, x, y, maxWidth, lineHeight){
+      const words = String(text||"").split(" ");
+      let line = "";
+      const lines = [];
+      for(const w of words){
+        const test = line ? line + " " + w : w;
+        if(ctx.measureText(test).width > maxWidth && line){
+          lines.push(line);
+          line = w;
+        }else{
+          line = test;
+        }
+      }
+      if(line) lines.push(line);
+      const total = lines.length * lineHeight;
+      let yy = y - total/2 + lineHeight/2;
+      for(const ln of lines.slice(0,4)){
+        ctx.fillText(ln, x, yy);
+        yy += lineHeight;
+      }
+    }
+
+    // interactions
+    let dragging = null;
+    let offset = {x:0,y:0};
+    let linkingMode = false;
+    let linkFirst = null;
+
+    function toLocal(e){
+      const r = canvas.getBoundingClientRect();
+      const x = (e.clientX - r.left);
+      const y = (e.clientY - r.top);
+      return {x, y};
+    }
+
+    canvas.addEventListener("mousedown",(e)=>{
+      const p = toLocal(e);
+      const n = nodeAt(p.x, p.y);
+      if(linkingMode){
+        if(!n) return;
+        if(!linkFirst){
+          linkFirst = n;
+          setGenInfo("Lien: choisis le 2e nœud…");
+        }else{
+          if(linkFirst.id !== n.id){
+            mapData.links.push({from: linkFirst.id, to: n.id});
+            state.map = mapData;
+            save("Lien ajouté");
+            draw();
+          }
+          linkFirst = null;
+          linkingMode = false;
+          setGenInfo("Lien terminé");
+        }
+        return;
+      }
+
+      if(n){
+        dragging = n;
+        offset.x = p.x - n.x;
+        offset.y = p.y - n.y;
+      }
+    });
+    window.addEventListener("mouseup",()=>{
+      if(dragging){
+        dragging=null;
+        state.map = mapData;
+        save("Carte mentale modifiée");
+      }
+    });
+    window.addEventListener("mousemove",(e)=>{
+      if(!dragging) return;
+      const p = toLocal(e);
+      dragging.x = clamp(p.x - offset.x, 60, canvas.getBoundingClientRect().width - 60);
+      dragging.y = clamp(p.y - offset.y, 60, canvas.getBoundingClientRect().height - 60);
+      draw();
+    });
+
+    // boutons carte mentale
+    document.getElementById("btnAddNode").onclick = ()=>{
+      const text = prompt("Texte du nœud :");
+      if(!text) return;
+      const id = "n" + Math.random().toString(16).slice(2,8);
+      const r = canvas.getBoundingClientRect();
+      mapData.nodes.push({
+        id,
+        text: text.trim(),
+        x: r.width/2 + (Math.random()*160-80),
+        y: r.height/2 + (Math.random()*120-60)
+      });
+      state.map = mapData;
+      save("Nœud ajouté");
+      draw();
+    };
+    document.getElementById("btnLink").onclick = ()=>{
+      if(mapData.nodes.length < 2){ alert("Ajoute au moins 2 nœuds."); return; }
+      linkingMode = true;
+      linkFirst = null;
+      setGenInfo("Mode lien: clique un nœud puis un autre");
+    };
+    document.getElementById("btnClearMap").onclick = ()=>{
+      if(!confirm("Vider la carte mentale ?")) return;
+      mapData.nodes = [];
+      mapData.links = [];
+      state.map = mapData;
+      save("Carte mentale vidée");
+      draw();
+    };
+    document.getElementById("btnAutoLayout").onclick = ()=>{ autoLayout(); draw(); save("Auto layout"); };
+
+    function autoLayout(){
+      const r = canvas.getBoundingClientRect();
+      const cx = r.width/2, cy=r.height/2;
+      const n = mapData.nodes.length;
+      if(n===0) return;
+      if(n===1){
+        mapData.nodes[0].x=cx; mapData.nodes[0].y=cy;
+        return;
+      }
+      const radius = Math.min(r.width, r.height)*0.28;
+      mapData.nodes.forEach((node,i)=>{
+        const ang = (i/n) * Math.PI*2;
+        node.x = cx + Math.cos(ang) * radius;
+        node.y = cy + Math.sin(ang) * radius;
+      });
+    }
+
+    /***************
+     * utilitaires
+     ***************/
+    function shuffleArray(arr){
+      for(let i=arr.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]]=[arr[j],arr[i]];
+      }
+    }
+    function clamp(v,min,max){ return Math.max(min, Math.min(max,v)); }
+    function downloadText(name, text){
+      const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, m => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    // init carte mentale
+    draw();
+    save("À jour");
+  </script>
+</body>
+</html>
